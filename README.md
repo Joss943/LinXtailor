@@ -27,12 +27,16 @@ Sur Fedora 40+, Ubuntu 22.04+ ou Debian 12+, ouvrez un terminal et collez :
 curl -fsSL https://raw.githubusercontent.com/Joss943/LinXtailor/main/install.sh | bash
 ```
 
-Puis lancez **LinXtailor** depuis le menu des applications, ou tapez `linxtailor` dans un terminal.
+Puis lancez **LinXtailor** depuis le menu des applications, ou tapez `linxtailor` dans un terminal :
+l’application s’ouvre dans sa propre fenêtre (GTK 3 + WebKitGTK), sans navigateur. La fermer arrête l’agent.
 
 - Installation pour votre utilisateur seulement, dans `~/.local/share/linxtailor`. Node.js n’est pas
   nécessaire : l’interface est fournie déjà compilée dans la [dernière version](https://github.com/Joss943/LinXtailor/releases/latest).
-- Le mot de passe administrateur n’est demandé que s’il manque Python (et `python3-venv` sur Ubuntu et Debian).
-- `linxtailor --stop` arrête l’application ; `linxtailor --uninstall` la désinstalle.
+- Le mot de passe administrateur n’est demandé que s’il manque un prérequis : Python (et `python3-venv`
+  sur Ubuntu et Debian), ou les bibliothèques de la fenêtre (`python3-gi gir1.2-webkit2-4.1` sur
+  Ubuntu et Debian, `python3-gobject webkit2gtk4.1` sur Fedora), souvent déjà présentes sur un bureau.
+- `linxtailor --navigateur` ouvre l’interface dans le navigateur ; `linxtailor --stop` arrête
+  l’application ; `linxtailor --uninstall` la désinstalle.
 
 ### Depuis les sources (développement)
 
