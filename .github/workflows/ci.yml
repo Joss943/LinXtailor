@@ -54,7 +54,8 @@ jobs:
         run: sudo -u testeur -H env DT_ARCHIVE=/home/testeur/linxtailor.tar.gz bash /home/testeur/install.sh
       - name: Lancement et vérification
         run: |
-          sudo -u testeur -H /home/testeur/.local/bin/linxtailor
+          sudo -u testeur -H /home/testeur/.local/bin/linxtailor --serve
+          sudo -u testeur -H /usr/bin/python3 /home/testeur/.local/share/linxtailor/gui/linxtailor-gui.py --check
           curl -fsS http://127.0.0.1:7420/health | grep -q '"ok"'
           curl -fsS -H "Origin: http://localhost:5173" http://127.0.0.1:7420/detect
           curl -fsS http://127.0.0.1:5173/ | grep -q "LinXtailor"
@@ -65,3 +66,40 @@ jobs:
           sudo -u testeur -H /home/testeur/.local/bin/linxtailor --stop
           sudo -u testeur -H /home/testeur/.local/bin/linxtailor --uninstall
           test ! -e /home/testeur/.local/share/linxtailor
+
+  window:
+    needs: build
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linxtailor
+      - name: Installation avec écran virtuel
+        run: |
+          apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y sudo procps tzdata xvfb xauth dbus dbus-x11 imagemagick fonts-dejavu-core
+          useradd -m testeur
+          echo "testeur ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/testeur
+          cp install.sh linxtailor.tar.gz /home/testeur/ && chown testeur /home/testeur/*
+          sudo -u testeur -H env DT_ARCHIVE=/home/testeur/linxtailor.tar.gz bash /home/testeur/install.sh
+      - name: La fenêtre s'ouvre et affiche l'interface
+        run: |
+          cat > /home/testeur/shot.sh <<'SH'
+          #!/bin/sh
+          # Le bac à sable de WebKit n'est pas disponible dans un conteneur CI.
+          export WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 WEBKIT_DISABLE_COMPOSITING_MODE=1
+          "$HOME/.local/bin/linxtailor" &
+          pid=$!
+          sleep 20
+          kill -0 "$pid" || { echo "La fenêtre s'est fermée"; exit 1; }
+          import -window root "$HOME/fenetre.png"
+          "$HOME/.local/bin/linxtailor" --stop
+          SH
+          chmod +x /home/testeur/shot.sh
+          sudo -u testeur -H dbus-run-session -- xvfb-run -a -s "-screen 0 1280x900x24" /home/testeur/shot.sh
+          test -s /home/testeur/fenetre.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capture-fenetre
+          path: /home/testeur/fenetre.png

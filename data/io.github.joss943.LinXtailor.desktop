@@ -10,4 +10,5 @@ Icon=io.github.joss943.LinXtailor
 Terminal=false
 Categories=Settings;DesktopSettings;
 Keywords=windows;migration;thème;dock;codecs;logiciels;bureau;personnalisation;
-StartupNotify=false
+StartupNotify=true
+StartupWMClass=io.github.joss943.LinXtailor

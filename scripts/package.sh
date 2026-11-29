@@ -7,7 +7,7 @@ npm --prefix web run build
 rm -rf dist && mkdir -p dist/linxtailor/agent
 cp agent/*.py agent/requirements.txt dist/linxtailor/agent/
 cp -r web/dist dist/linxtailor/web
-cp -r data dist/linxtailor/
+cp -r data gui dist/linxtailor/
 cp README.md LICENSE install.sh dist/linxtailor/
 tar -czf dist/linxtailor.tar.gz -C dist linxtailor
 echo "dist/linxtailor.tar.gz"
